@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PolicyIQ — Company Knowledge Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0d0f;
+    --surface: #13151a;
+    --surface2: #1c1f27;
+    --border: #262a35;
+    --accent: #f0c040;
+    --accent2: #e87c3e;
+    --text: #e8eaf0;
+    --text-dim: #7a8099;
+    --text-faint: #3d4255;
+    --green: #3ecf8e;
+    --red: #e85d5d;
+    --groq-purple: #7c3aed;
+    --groq-purple-light: #a78bfa;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(240,192,64,.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(240,192,64,.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none; z-index: 0;
+  }
+
+  .shell {
+    position: relative; z-index: 1;
+    max-width: 1280px; margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 24px 0 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+  }
+  .logo-text { font-family: 'DM Serif Display', serif; font-size: 21px; letter-spacing: -.3px; }
+  .logo-text span { color: var(--accent); }
+
+  .header-right { display: flex; align-items: center; gap: 14px; }
+
+  .groq-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(124,58,237,0.12);
+    border: 1px solid rgba(124,58,237,0.35);
+    border-radius: 99px; padding: 4px 11px;
+    font-size: 11px; font-family: 'DM Mono', monospace;
+    color: var(--groq-purple-light);
+  }
+  .groq-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--groq-purple-light);
+    box-shadow: 0 0 6px var(--groq-purple-light);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .header-status {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 12px; color: var(--text-dim);
+    font-family: 'DM Mono', monospace;
+  }
+  .status-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 7px var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+  /* ── MAIN GRID ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 22px;
+    padding: 24px 0;
+    min-height: calc(100vh - 96px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar { display: flex; flex-direction: column; gap: 18px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+
+  .card-title {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--text-dim); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── DROP ZONE ── */
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 10px; padding: 24px 16px;
+    text-align: center; cursor: pointer;
+    transition: all .2s; position: relative;
+  }
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(240,192,64,.04);
+  }
+  .drop-zone input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .drop-icon { font-size: 24px; margin-bottom: 8px; }
+  .drop-label { font-size: 13px; color: var(--text-dim); }
+  .drop-label strong { color: var(--accent); }
+  .drop-sub { font-size: 11px; color: var(--text-faint); margin-top: 5px; font-family: 'DM Mono', monospace; }
+
+  .upload-btn {
+    width: 100%; margin-top: 12px;
+    background: var(--accent); color: #0c0d0f;
+    border: none; border-radius: 8px; padding: 9px;
+    font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .2s;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+  }
+  .upload-btn:hover { background: #f5d060; transform: translateY(-1px); }
+  .upload-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  .progress-wrap { margin-top: 10px; display: none; }
+  .progress-bar { height: 3px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; width: 0; border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width .3s;
+  }
+  .progress-label { font-size: 10px; color: var(--text-dim); margin-top: 5px; font-family: 'DM Mono', monospace; }
+
+  /* ── DOC LIST ── */
+  .doc-list { display: flex; flex-direction: column; gap: 7px; }
+  .doc-item {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+    display: flex; align-items: flex-start; gap: 9px;
+    animation: slideIn .3s ease;
+  }
+  @keyframes slideIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  .doc-icon { font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+  .doc-info { flex: 1; min-width: 0; }
+  .doc-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .doc-meta { font-size: 10px; color: var(--text-dim); margin-top: 2px; font-family: 'DM Mono', monospace; }
+  .doc-delete {
+    background: none; border: none; cursor: pointer;
+    color: var(--text-faint); font-size: 13px; padding: 1px;
+    transition: color .2s; flex-shrink: 0;
+  }
+  .doc-delete:hover { color: var(--red); }
+  .empty-docs { text-align: center; padding: 16px; color: var(--text-faint); font-size: 12px; }
+
+  /* ── HOW IT WORKS ── */
+  .pipeline { display: flex; flex-direction: column; }
+  .pipeline-step {
+    display: flex; align-items: flex-start; gap: 11px;
+    padding: 9px 0; position: relative;
+  }
+  .pipeline-step:not(:last-child)::after {
+    content: '';
+    position: absolute; left: 13px; top: 36px;
+    width: 2px; height: calc(100% - 14px);
+    background: var(--border);
+  }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--surface2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600; font-family: 'DM Mono', monospace;
+    color: var(--accent); flex-shrink: 0;
+  }
+  .step-body { padding-top: 3px; }
+  .step-title { font-size: 12px; font-weight: 500; }
+  .step-desc { font-size: 10px; color: var(--text-dim); margin-top: 2px; line-height: 1.5; }
+  .step-tag {
+    display: inline-block; margin-top: 3px;
+    font-size: 9px; font-family: 'DM Mono', monospace;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 4px; padding: 1px 5px; color: var(--accent);
+  }
+  .step-tag-groq {
+    display: inline-block; margin-top: 3px;
+    font-size: 9px; font-family: 'DM Mono', monospace;
+    background: rgba(124,58,237,0.12);
+    border: 1px solid rgba(124,58,237,0.35);
+    border-radius: 4px; padding: 1px 5px;
+    color: var(--groq-purple-light);
+  }
+
+  /* ── CHAT PANEL ── */
+  .chat-panel {
+    display: flex; flex-direction: column;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden;
+  }
+
+  .chat-header {
+    padding: 16px 22px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .chat-header-left { display: flex; align-items: center; gap: 10px; }
+  .chat-header-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent)22, var(--accent2)22);
+    border: 1px solid var(--accent)44;
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .chat-title { font-size: 14px; font-weight: 600; }
+  .chat-sub {
+    font-size: 11px; color: var(--text-dim); margin-top: 1px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .groq-pill {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius: 99px; padding: 1px 6px;
+    font-size: 9px; font-family: 'DM Mono', monospace;
+    color: var(--groq-purple-light);
+  }
+
+  .chat-header-right { display: flex; align-items: center; gap: 14px; }
+  .stats-row { display: flex; gap: 14px; }
+  .stat { text-align: center; font-family: 'DM Mono', monospace; }
+  .stat-val { font-size: 15px; font-weight: 500; color: var(--accent); }
+  .stat-key { font-size: 9px; color: var(--text-faint); margin-top: 1px; }
+
+  /* New session button */
+  .new-session-btn {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 7px; padding: 6px 11px;
+    font-family: 'Outfit', sans-serif; font-size: 12px;
+    color: var(--text-dim); cursor: pointer; transition: all .2s;
+  }
+  .new-session-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── SESSION RESTORE BANNER ── */
+  .restore-banner {
+    display: none;
+    margin: 12px 22px 0;
+    background: rgba(240,192,64,.06);
+    border: 1px solid rgba(240,192,64,.2);
+    border-radius: 8px; padding: 10px 14px;
+    font-size: 12px; color: var(--text-dim);
+    display: none; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .restore-banner.show { display: flex; }
+  .restore-banner strong { color: var(--accent); }
+  .restore-dismiss {
+    background: none; border: none; cursor: pointer;
+    color: var(--text-faint); font-size: 14px;
+  }
+
+  /* ── MESSAGES ── */
+  .messages {
+    flex: 1; overflow-y: auto; padding: 22px;
+    display: flex; flex-direction: column; gap: 18px;
+    min-height: 400px; max-height: 54vh;
+    scroll-behavior: smooth;
+  }
+  .messages::-webkit-scrollbar { width: 3px; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+  /* Welcome */
+  .welcome {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; gap: 14px; padding: 36px;
+  }
+  .welcome-icon { font-size: 44px; }
+  .welcome-title { font-family: 'DM Serif Display', serif; font-size: 22px; letter-spacing: -.3px; }
+  .welcome-title em { color: var(--accent); font-style: normal; }
+  .welcome-desc { font-size: 13px; color: var(--text-dim); max-width: 340px; line-height: 1.6; }
+  .welcome-groq {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--text-faint);
+    font-family: 'DM Mono', monospace; margin-top: -4px;
+  }
+  .welcome-groq-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--groq-purple-light); opacity: .7; }
+
+  .example-chips { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; margin-top: 6px; }
+  .chip {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 99px; padding: 6px 13px;
+    font-size: 11px; cursor: pointer;
+    transition: all .2s; color: var(--text-dim);
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Bubbles */
+  .msg { display: flex; flex-direction: column; gap: 7px; animation: fadeUp .25s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+  .msg-user { align-items: flex-end; }
+  .msg-bot  { align-items: flex-start; }
+
+  .bubble {
+    max-width: 82%; padding: 13px 17px;
+    border-radius: 14px; font-size: 13.5px; line-height: 1.7;
+  }
+  .bubble-user {
+    background: var(--accent); color: #0c0d0f; font-weight: 500;
+    border-bottom-right-radius: 4px;
+  }
+  .bubble-bot {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+  }
+
+  .model-label {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 9px; font-family: 'DM Mono', monospace;
+    color: var(--groq-purple-light); margin-bottom: 4px; opacity: .8;
+  }
+  .model-label-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--groq-purple-light); }
+
+  /* Source tags */
+  .sources { display: flex; flex-wrap: wrap; gap: 5px; max-width: 82%; }
+  .source-tag {
+    font-size: 10px; font-family: 'DM Mono', monospace;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px 9px;
+    color: var(--text-dim); cursor: pointer;
+    transition: all .2s; display: flex; align-items: center; gap: 5px;
+  }
+  .source-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  .relevance-badge {
+    border-radius: 3px; padding: 1px 4px;
+    font-size: 8px; font-weight: 600; letter-spacing: .4px;
+  }
+  .rel-high { background: rgba(62,207,142,.15); color: #3ecf8e; border: 1px solid rgba(62,207,142,.3); }
+  .rel-good { background: rgba(240,192,64,.12); color: #f0c040; border: 1px solid rgba(240,192,64,.25); }
+  .rel-fair { background: rgba(232,124,62,.12); color: #e87c3e; border: 1px solid rgba(232,124,62,.25); }
+  .rel-low  { background: rgba(232,93,93,.12);  color: #e85d5d; border: 1px solid rgba(232,93,93,.25); }
+
+  /* Thinking */
+  .thinking {
+    display: flex; align-items: center; gap: 9px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 14px; border-bottom-left-radius: 4px;
+    padding: 13px 17px; max-width: 210px;
+    font-size: 12px; color: var(--text-dim); font-style: italic;
+  }
+  .dots { display: flex; gap: 4px; }
+  .dots span {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--groq-purple-light); opacity: .4;
+    animation: dot 1.2s infinite;
+  }
+  .dots span:nth-child(2) { animation-delay: .2s; }
+  .dots span:nth-child(3) { animation-delay: .4s; }
+  @keyframes dot { 0%,80%,100%{opacity:.3;transform:scale(.8)} 40%{opacity:1;transform:scale(1)} }
+
+  /* Source panel */
+  .source-panel {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 9px; margin-top: 5px;
+    max-width: 82%; overflow: hidden; display: none;
+  }
+  .source-panel.open { display: block; animation: fadeUp .2s ease; }
+  .source-panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; border-bottom: 1px solid var(--border);
+    font-size: 10px; font-family: 'DM Mono', monospace; color: var(--text-dim);
+  }
+  .source-panel-scores { display: flex; gap: 10px; }
+  .score-label { color: var(--text-faint); }
+  .score-val   { color: var(--accent); }
+  .source-panel-text {
+    padding: 10px 12px; font-size: 11px; line-height: 1.7; color: var(--text-dim);
+    max-height: 150px; overflow-y: auto;
+  }
+
+  /* ── INPUT ROW ── */
+  .input-row {
+    padding: 18px 22px; border-top: 1px solid var(--border);
+    display: flex; gap: 10px; align-items: flex-end;
+  }
+  .query-input {
+    flex: 1;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 15px;
+    color: var(--text); font-family: 'Outfit', sans-serif;
+    font-size: 13.5px; resize: none; outline: none;
+    transition: border-color .2s;
+    min-height: 46px; max-height: 120px; overflow-y: auto; line-height: 1.5;
+  }
+  .query-input:focus { border-color: var(--accent)88; }
+  .query-input::placeholder { color: var(--text-faint); }
+
+  .send-btn {
+    width: 46px; height: 46px; flex-shrink: 0;
+    background: var(--accent); color: #0c0d0f;
+    border: none; border-radius: 10px; cursor: pointer;
+    font-size: 17px; transition: all .2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .send-btn:hover { background: #f5d060; transform: translateY(-1px); }
+  .send-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 22px; right: 22px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 16px;
+    font-size: 12px; display: flex; align-items: center; gap: 9px;
+    z-index: 100; opacity: 0; transform: translateY(12px);
+    transition: all .3s; max-width: 300px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { border-color: var(--green)55; }
+  .toast.error   { border-color: var(--red)55; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">📋</div>
+      <span class="logo-text">Policy<span>IQ</span></span>
+    </div>
+    <div class="header-right">
+      <div class="groq-badge">
+        <div class="groq-dot"></div>
+        Groq · llama-3.3-70b
+      </div>
+      <div class="header-status">
+        <div class="status-dot"></div>
+        <span id="statusLabel">Loading…</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-grid">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+
+      <div class="card">
+        <div class="card-title">📤 Upload Documents</div>
+        <div class="drop-zone" id="dropZone">
+          <input type="file" id="fileInput" accept=".pdf,.txt" multiple>
+          <div class="drop-icon">📁</div>
+          <div class="drop-label"><strong>Drop files here</strong> or click to browse</div>
+          <div class="drop-sub">Supports PDF · TXT</div>
+        </div>
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-label" id="progressLabel">Uploading…</div>
+        </div>
+        <button class="upload-btn" id="uploadBtn" disabled>
+          <span>⬆</span> Upload Selected Files
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📚 Indexed Documents</div>
+        <div class="doc-list" id="docList">
+          <div class="empty-docs">No documents yet.<br>Upload to get started.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">⚙ How It Works</div>
+        <div class="pipeline">
+          <div class="pipeline-step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="step-title">Chunking</div>
+              <div class="step-desc">Docs split into 400-word overlapping passages.</div>
+              <span class="step-tag">overlap=80 words</span>
+            </div>
+          </div>
+          <div class="pipeline-step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">BM25 Retrieval</div>
+              <div class="step-desc">Lexical search scores chunks by keyword frequency + IDF.</div>
+              <span class="step-tag">top-20 candidates</span>
+            </div>
+          </div>
+          <div class="pipeline-step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="step-title">Cross-Encoder Rerank</div>
+              <div class="step-desc">Neural model jointly encodes query + chunk for semantic fit.</div>
+              <span class="step-tag">keeps top-5</span>
+            </div>
+          </div>
+          <div class="pipeline-step">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <div class="step-title">LLM Answer via Groq</div>
+              <div class="step-desc">Llama 3.3 70B answers from retrieved context only.</div>
+              <span class="step-tag-groq">⚡ llama-3.3-70b-versatile</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ── CHAT PANEL ── -->
+    <main class="chat-panel">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <div class="chat-header-icon">🤖</div>
+          <div>
+            <div class="chat-title">Policy Assistant</div>
+            <div class="chat-sub">
+              BM25 + Cross-Encoder &nbsp;·&nbsp;
+              <span class="groq-pill">⚡ Groq</span>
+            </div>
+          </div>
+        </div>
+        <div class="chat-header-right">
+          <div class="stats-row">
+            <div class="stat">
+              <div class="stat-val" id="statDocs">0</div>
+              <div class="stat-key">DOCS</div>
+            </div>
+            <div class="stat">
+              <div class="stat-val" id="statChunks">0</div>
+              <div class="stat-key">CHUNKS</div>
+            </div>
+          </div>
+          <!-- New session button — clears chat and generates fresh session_id -->
+          <button class="new-session-btn" onclick="startNewSession()" title="Clear chat and start fresh">
+            ✦ New Chat
+          </button>
+        </div>
+      </div>
+
+      <!-- Banner shown after session is restored from a reload -->
+      <div class="restore-banner" id="restoreBanner">
+        <span>✦ <strong>Session restored</strong> — your previous conversation has been loaded.</span>
+        <button class="restore-dismiss" onclick="dismissBanner()">✕</button>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon">🗂️</div>
+          <div class="welcome-title">Ask anything about your <em>company policies</em></div>
+          <div class="welcome-desc">Upload HR handbooks, compliance docs, or any policy PDFs — then ask questions in plain English.</div>
+          <div class="welcome-groq">
+            <div class="welcome-groq-dot"></div>
+            Powered by Groq · llama-3.3-70b-versatile
+          </div>
+          <div class="example-chips">
+            <div class="chip" onclick="useChip(this)">What is the leave policy?</div>
+            <div class="chip" onclick="useChip(this)">Explain expense reimbursement</div>
+            <div class="chip" onclick="useChip(this)">What are the code of conduct rules?</div>
+            <div class="chip" onclick="useChip(this)">How do I report a grievance?</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-row">
+        <textarea class="query-input" id="queryInput"
+          placeholder="Ask about your company policies…"
+          rows="1"></textarea>
+        <button class="send-btn" id="sendBtn" title="Send (Enter)">➤</button>
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span id="toastIcon"></span>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  SESSION PERSISTENCE
+//
+//  session_id is stored in localStorage so it survives:
+//    - Page reloads (F5)
+//    - New tab (same origin)
+//    - Backend restarts (DB still has the messages)
+//
+//  On load: try to restore messages from the backend.
+//  On "New Chat": generate a new UUID and clear the UI.
+// ═══════════════════════════════════════════════════
+const SESSION_KEY = 'policyiq_session_id';
+
+function getSessionId() {
+  return localStorage.getItem(SESSION_KEY) || '';
+}
+
+function setSessionId(id) {
+  localStorage.setItem(SESSION_KEY, id);
+}
+
+function generateUUID() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
+function startNewSession() {
+  const newId = generateUUID();
+  setSessionId(newId);
+  // Clear chat UI
+  const msgs = document.getElementById('messages');
+  msgs.innerHTML = '';
+  msgs.appendChild(buildWelcome());
+  dismissBanner();
+  toast('✦', 'New chat started.', 'success');
+}
+
+function dismissBanner() {
+  document.getElementById('restoreBanner').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  setupAutoResize();
+  await refreshDocList();
+  await tryRestoreSession();
+});
+
+async function tryRestoreSession() {
+  const sid = getSessionId();
+  if (!sid) return;  // brand new visitor — nothing to restore
+
+  try {
+    const res = await fetch(`/session/${sid}`);
+    if (!res.ok) return;  // session not found or empty — start fresh
+    const data = await res.json();
+
+    if (data.messages && data.messages.length > 0) {
+      // Hide welcome screen
+      const welcome = document.getElementById('welcome');
+      if (welcome) welcome.style.display = 'none';
+
+      // Re-render all messages
+      data.messages.forEach(msg => {
+        if (msg.role === 'user') {
+          appendUserMessage(msg.content);
+        } else {
+          appendBotMessage(msg.content, msg.sources || [], 'llama-3.3-70b-versatile', false);
+        }
+      });
+
+      // Show restore banner
+      document.getElementById('restoreBanner').classList.add('show');
+    }
+  } catch (e) {
+    // Silently ignore — network error or backend not ready yet
+    console.warn('Session restore failed:', e.message);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+//  AUTO RESIZE TEXTAREA
+// ═══════════════════════════════════════════════════
+function setupAutoResize() {
+  const ta = document.getElementById('queryInput');
+  ta.addEventListener('input', () => {
+    ta.style.height = 'auto';
+    ta.style.height = Math.min(ta.scrollHeight, 120) + 'px';
+  });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendQuery();
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════
+//  SCORE LABELS
+// ═══════════════════════════════════════════════════
+function scoreInfo(score) {
+  if (score >= -0.5) return { label: 'High', cls: 'rel-high' };
+  if (score >= -2.0) return { label: 'Good', cls: 'rel-good' };
+  if (score >= -4.0) return { label: 'Fair', cls: 'rel-fair' };
+  return               { label: 'Low',  cls: 'rel-low'  };
+}
+
+// ═══════════════════════════════════════════════════
+//  DOCUMENTS
+// ═══════════════════════════════════════════════════
+let docsData = [];
+
+async function refreshDocList() {
+  try {
+    const res  = await fetch('/documents');
+    const data = await res.json();
+    docsData   = data.documents || [];
+    renderDocList();
+    document.getElementById('statDocs').textContent   = docsData.length;
+    document.getElementById('statChunks').textContent = data.total_chunks || 0;
+    document.getElementById('statusLabel').textContent =
+      docsData.length > 0 ? `${docsData.length} doc${docsData.length > 1 ? 's' : ''} indexed` : 'Ready';
+  } catch (e) {
+    document.getElementById('statusLabel').textContent = 'Backend offline';
+  }
+}
+
+function renderDocList() {
+  const el = document.getElementById('docList');
+  if (!docsData.length) {
+    el.innerHTML = '<div class="empty-docs">No documents yet.<br>Upload to get started.</div>';
+    return;
+  }
+  el.innerHTML = docsData.map(d => `
+    <div class="doc-item">
+      <span class="doc-icon">${d.name.endsWith('.pdf') ? '📄' : '📝'}</span>
+      <div class="doc-info">
+        <div class="doc-name">${escHtml(d.name)}</div>
+        <div class="doc-meta">${d.chunks} chunks · ${(d.char_count/1000).toFixed(1)}k chars</div>
+      </div>
+      <button class="doc-delete" onclick="deleteDoc('${d.doc_id}')">✕</button>
+    </div>
+  `).join('');
+}
+
+async function deleteDoc(docId) {
+  const res = await fetch(`/documents/${docId}`, { method: 'DELETE' });
+  if (res.ok) { toast('✓', 'Document removed.', 'success'); refreshDocList(); }
+}
+
+// ═══════════════════════════════════════════════════
+//  FILE UPLOAD
+// ═══════════════════════════════════════════════════
+let selectedFiles = [];
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('drag-over');
+  handleFiles([...e.dataTransfer.files]);
+});
+fileInput.addEventListener('change', () => handleFiles([...fileInput.files]));
+
+function handleFiles(files) {
+  const valid = files.filter(f => f.name.endsWith('.pdf') || f.name.endsWith('.txt'));
+  if (valid.length !== files.length) toast('⚠', 'Some files skipped (PDF/TXT only)', 'error');
+  selectedFiles = valid;
+  if (valid.length) {
+    document.getElementById('uploadBtn').disabled = false;
+    dropZone.querySelector('.drop-label').innerHTML = `<strong>${valid.length} file(s) selected</strong>`;
+    dropZone.querySelector('.drop-sub').textContent = valid.map(f => f.name).join(', ');
+  }
+}
+
+document.getElementById('uploadBtn').addEventListener('click', async () => {
+  if (!selectedFiles.length) return;
+  const btn = document.getElementById('uploadBtn');
+  btn.disabled = true;
+
+  const wrap  = document.getElementById('progressWrap');
+  const fill  = document.getElementById('progressFill');
+  const label = document.getElementById('progressLabel');
+  wrap.style.display = 'block';
+
+  for (let i = 0; i < selectedFiles.length; i++) {
+    const file = selectedFiles[i];
+    label.textContent = `Uploading ${file.name}…`;
+    fill.style.width  = ((i / selectedFiles.length) * 80) + '%';
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const res  = await fetch('/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (res.ok) toast('✅', `${file.name} indexed (${data.chunks_created} chunks)`, 'success');
+      else        toast('❌', data.error || 'Upload failed', 'error');
+    } catch (e) {
+      toast('❌', 'Upload failed: ' + e.message, 'error');
+    }
+  }
+
+  fill.style.width  = '100%';
+  label.textContent = 'Done!';
+  setTimeout(() => { wrap.style.display = 'none'; fill.style.width = '0'; }, 1200);
+
+  selectedFiles = [];
+  fileInput.value = '';
+  dropZone.querySelector('.drop-label').innerHTML = '<strong>Drop files here</strong> or click to browse';
+  dropZone.querySelector('.drop-sub').textContent = 'Supports PDF · TXT';
+  btn.disabled = false;
+  refreshDocList();
+});
+
+// ═══════════════════════════════════════════════════
+//  CHAT
+// ═══════════════════════════════════════════════════
+function useChip(el) {
+  document.getElementById('queryInput').value = el.textContent;
+  sendQuery();
+}
+
+document.getElementById('sendBtn').addEventListener('click', sendQuery);
+
+async function sendQuery() {
+  const input = document.getElementById('queryInput');
+  const query = input.value.trim();
+  if (!query) return;
+
+  // Hide welcome screen on first message
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.style.display = 'none';
+
+  appendUserMessage(query);
+  input.value = '';
+  input.style.height = 'auto';
+
+  const thinkId = appendThinking();
+  document.getElementById('sendBtn').disabled = true;
+
+  // Ensure we have a session_id — create one if needed
+  let sid = getSessionId();
+  if (!sid) {
+    sid = generateUUID();
+    setSessionId(sid);
+  }
+
+  try {
+    const res  = await fetch('/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, session_id: sid })
+    });
+    const data = await res.json();
+    removeThinking(thinkId);
+
+    if (res.ok) {
+      // Backend may have created or confirmed session_id — store it
+      if (data.session_id) setSessionId(data.session_id);
+      appendBotMessage(data.answer, data.sources || [], data.model || '', true);
+    } else {
+      appendBotMessage('❌ ' + (data.error || data.detail || 'Something went wrong.'), [], '', false);
+    }
+  } catch (e) {
+    removeThinking(thinkId);
+    appendBotMessage('❌ Could not reach backend. Is FastAPI running?', [], '', false);
+  }
+
+  document.getElementById('sendBtn').disabled = false;
+}
+
+// ═══════════════════════════════════════════════════
+//  MESSAGE RENDERERS
+// ═══════════════════════════════════════════════════
+function buildWelcome() {
+  const div = document.createElement('div');
+  div.id = 'welcome';
+  div.className = 'welcome';
+  div.innerHTML = `
+    <div class="welcome-icon">🗂️</div>
+    <div class="welcome-title">Ask anything about your <em>company policies</em></div>
+    <div class="welcome-desc">Upload HR handbooks, compliance docs, or any policy PDFs — then ask questions in plain English.</div>
+    <div class="welcome-groq"><div class="welcome-groq-dot"></div>Powered by Groq · llama-3.3-70b-versatile</div>
+    <div class="example-chips">
+      <div class="chip" onclick="useChip(this)">What is the leave policy?</div>
+      <div class="chip" onclick="useChip(this)">Explain expense reimbursement</div>
+      <div class="chip" onclick="useChip(this)">What are the code of conduct rules?</div>
+      <div class="chip" onclick="useChip(this)">How do I report a grievance?</div>
+    </div>
+  `;
+  return div;
+}
+
+function appendUserMessage(text) {
+  const msgs = document.getElementById('messages');
+  const div  = document.createElement('div');
+  div.className = 'msg msg-user';
+  div.innerHTML = `<div class="bubble bubble-user">${escHtml(text)}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function appendThinking() {
+  const msgs = document.getElementById('messages');
+  const id   = 'think-' + Date.now();
+  const div  = document.createElement('div');
+  div.className = 'msg msg-bot'; div.id = id;
+  div.innerHTML = `
+    <div class="thinking">
+      <div class="dots"><span></span><span></span><span></span></div>
+      Searching with Groq…
+    </div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return id;
+}
+
+function removeThinking(id) {
+  document.getElementById(id)?.remove();
+}
+
+function appendBotMessage(text, sources, model, animate) {
+  const msgs   = document.getElementById('messages');
+  const msgDiv = document.createElement('div');
+  msgDiv.className = 'msg msg-bot' + (animate ? '' : ' no-anim');
+
+  const formatted = text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+
+  const modelHtml = model
+    ? `<div class="model-label"><div class="model-label-dot"></div>⚡ Groq · ${escHtml(model)}</div>`
+    : '';
+
+  const uid = Date.now() + Math.random();
+
+  const sourceTagsHtml = sources.length > 0
+    ? `<div class="sources">
+        ${sources.map((s, i) => {
+          const rel = scoreInfo(s.score);
+          const pid = `src-${uid}-${i}`;
+          return `
+            <div class="source-tag" onclick="toggleSource('${pid}')">
+              📄 ${escHtml(s.source)}
+              <span class="relevance-badge ${rel.cls}">${rel.label}</span>
+            </div>
+            <div class="source-panel" id="${pid}">
+              <div class="source-panel-header">
+                <span>${escHtml(s.source)} — chunk ${s.chunk_index}</span>
+                <div class="source-panel-scores">
+                  <div class="source-score-item"><span class="score-label">relevance:</span><span class="score-val">${rel.label}</span></div>
+                  <div class="source-score-item"><span class="score-label">bm25:</span><span class="score-val">${s.bm25_score.toFixed(2)}</span></div>
+                </div>
+              </div>
+              <div class="source-panel-text">${escHtml(s.text)}</div>
+            </div>`;
+        }).join('')}
+      </div>`
+    : '';
+
+  msgDiv.innerHTML = `
+    ${modelHtml}
+    <div class="bubble bubble-bot">${formatted}</div>
+    ${sourceTagsHtml}
+  `;
+  msgs.appendChild(msgDiv);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function toggleSource(id) {
+  document.getElementById(id)?.classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════════
+//  UTILITIES
+// ═══════════════════════════════════════════════════
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;');
+}
+
+function toast(icon, msg, type = '') {
+  const t = document.getElementById('toast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastMsg').textContent  = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>

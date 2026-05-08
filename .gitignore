@@ -1,0 +1,61 @@
+# ── Environment & Secrets ─────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── SQLite Database ───────────────────────────────────────────────
+rag_store.db
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Uploaded Files ────────────────────────────────────────────────
+uploads/
+
+# ── Python ───────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+# ── Virtual Environment ───────────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ── HuggingFace / ML Model Cache ──────────────────────────────────
+.cache/
+*.bin
+*.pt
+*.ckpt
+sentence_transformers/
+
+# ── Build & Distribution ──────────────────────────────────────────
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# ── Flask ─────────────────────────────────────────────────────────
+flask_session/
+instance/
+.webassets-cache
+
+# ── Testing ───────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ── IDE ───────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.user
+
+# ── OS ────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
